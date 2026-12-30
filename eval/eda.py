@@ -1,4 +1,4 @@
-"""Phase 0/1 JSONL analyzer for DyadKeyboard (stdlib only)."""
+"""Analyzer for DyadKeyboard JSONL touch traces (stdlib only)."""
 
 from __future__ import annotations
 
@@ -175,7 +175,7 @@ def _sample_at_offset(stroke: Stroke, target_t: float) -> tuple[float, float] | 
 
 
 def analyze_records(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
-    """Analyze Phase 0/1 JSONL records and return structured EDA metrics."""
+    """Analyze JSONL trace records and return structured EDA metrics."""
     num_records = 0
     schema_errors: list[str] = []
     flag_counts: Counter[str] = Counter()
@@ -475,7 +475,7 @@ def print_report(summary: dict[str, Any]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Analyze DyadKeyboard Phase 0/1 JSONL traces")
+    parser = argparse.ArgumentParser(description="Analyze DyadKeyboard JSONL touch traces")
     parser.add_argument("jsonl_file", type=Path, help="Input .jsonl file")
     parser.add_argument("--json", action="store_true", help="Output raw JSON summary")
     args = parser.parse_args(argv)

@@ -233,7 +233,7 @@ public final class AppGroupStore: @unchecked Sendable {
         return num.int64Value
     }
 
-    // MARK: - Phase 0 Report & Jetsam Breadcrumb
+    // MARK: - Memory report and jetsam breadcrumb
 
     public func readPhase0Report() -> Phase0Report {
         guard let data = try? Data(contentsOf: phase0ReportURL),

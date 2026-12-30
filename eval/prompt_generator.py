@@ -1,4 +1,4 @@
-"""Generate prompts_v1.json for Phase 1 Extension Collection + Tutor Mode + PT/DE eval."""
+"""Generate prompts_v1.json: the practice sentences shown in the app, plus PT/DE evaluation prompts."""
 
 from __future__ import annotations
 
