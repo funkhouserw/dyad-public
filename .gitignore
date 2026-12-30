@@ -1,0 +1,43 @@
+# Local data, corpora, and compiled binaries
+.venv_assets/
+data/
+training_data_from_ilse/
+build/
+core/build/
+ios/GeneratedAssets/
+*.jsonl
+*.arpa
+*.binary
+*.trie
+
+# Xcode / iOS
+ios/DyadKeyboard.xcodeproj/xcuserdata/
+ios/DyadKeyboard.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Build artifacts & caches
+mobile/node_modules/
+mobile/android/local.properties
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/app/.cxx/
+mobile/android/keymonkcore/build/
+mobile/android/keymonkcore/.cxx/
+mobile/android/app/src/main/assets/*.trie
+mobile/android/app/src/main/assets/*.binary
+mobile/android/app/src/main/assets/prompts_v1.json
+mobile/android/app/src/main/assets/calibration_default.json
+*.dylib
+*.a
+*.o
+*.so
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+
+# Public mirror (its own git repo; see scripts/sync-public.sh)
+dyadkeyboard-public/

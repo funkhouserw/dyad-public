@@ -1,0 +1,205 @@
+name: DyadNative
+
+options:
+  bundleIdPrefix: com.funkhouserw
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: en
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+
+targets:
+  KeymonkCore:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: ../core/src
+        includes:
+          - "*.cpp"
+          - "*.hpp"
+          - "*.h"
+      - path: ../core/include
+        includes:
+          - "*.h"
+      - path: ../core/third_party/kenlm/lm
+        includes:
+          - bhiksha.cc
+          - binary_format.cc
+          - config.cc
+          - lm_exception.cc
+          - model.cc
+          - quantize.cc
+          - read_arpa.cc
+          - search_hashed.cc
+          - search_trie.cc
+          - sizes.cc
+          - trie.cc
+          - trie_sort.cc
+          - value_build.cc
+          - virtual_interface.cc
+          - vocab.cc
+      - path: ../core/third_party/kenlm/util
+        includes:
+          - bit_packing.cc
+          - ersatz_progress.cc
+          - exception.cc
+          - file.cc
+          - file_piece.cc
+          - float_to_string.cc
+          - integer_to_string.cc
+          - mmap.cc
+          - murmur_hash.cc
+          - pool.cc
+          - read_compressed.cc
+          - scoped.cc
+          - spaces.cc
+          - string_piece.cc
+          - double-conversion/bignum-dtoa.cc
+          - double-conversion/bignum.cc
+          - double-conversion/cached-powers.cc
+          - double-conversion/double-to-string.cc
+          - double-conversion/fast-dtoa.cc
+          - double-conversion/fixed-dtoa.cc
+          - double-conversion/string-to-double.cc
+          - double-conversion/strtod.cc
+    settings:
+      base:
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        CLANG_CXX_LIBRARY: libc++
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/../core/include
+          - $(SRCROOT)/../core/src
+          - $(SRCROOT)/../core/third_party/kenlm
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - $(inherited)
+          - KENLM_MAX_ORDER=3
+          - _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION=1
+        OTHER_CPLUSPLUSFLAGS:
+          - $(inherited)
+          - -Wno-deprecated-declarations
+        SKIP_INSTALL: YES
+
+  KeymonkUI:
+    type: framework
+    platform: iOS
+    sources:
+      - path: KeymonkUI
+    info:
+      path: KeymonkUI/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.funkhouserw.dyadkeyboard.ui
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  KeymonkKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: KeymonkKeyboard
+    info:
+      path: KeymonkKeyboard/Info.plist
+      properties:
+        CFBundleDisplayName: DyadKeyboard
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: false
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+    entitlements:
+      path: KeymonkKeyboard/KeymonkKeyboard.entitlements
+      # XcodeGen rewrites the file from these properties; leaving them out empties it and
+      # silently cuts the keyboard off from the app's settings.
+      properties:
+        com.apple.security.application-groups:
+          - group.com.funkhouserw.dyadkeyboard
+    dependencies:
+      - target: KeymonkUI
+      - target: KeymonkCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.funkhouserw.dyadkeyboard.keyboard
+        SWIFT_OBJC_BRIDGING_HEADER: KeymonkKeyboard/KeymonkKeyboard-Bridging-Header.h
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/../core/include
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - -lc++
+        APPLICATION_EXTENSION_API_ONLY: YES
+    postBuildScripts:
+      - name: Copy Optional GeneratedAssets
+        basedOnDependencyAnalysis: false
+        script: |
+          DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
+          SRC="${SRCROOT}/GeneratedAssets"
+          mkdir -p "${DEST}"
+          if [ -d "${SRC}" ]; then
+            for ext in trie binary; do
+              for f in "${SRC}"/*."${ext}"; do
+                case "$(basename "$f")" in lm_bench_*) continue ;; esac
+                [ -e "$f" ] && cp -f "$f" "${DEST}/"
+              done
+            done
+            if [ -f "${SRC}/prompts_v1.json" ]; then
+              cp -f "${SRC}/prompts_v1.json" "${DEST}/"
+            fi
+          fi
+
+  KeymonkUnitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: KeymonkUnitTests
+    dependencies:
+      - target: KeymonkUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.funkhouserw.dyadkeyboard.unittests
+        GENERATE_INFOPLIST_FILE: YES
+
+  KeymonkUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: KeymonkUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.funkhouserw.dyadkeyboard.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  DyadNative:
+    build:
+      targets:
+        KeymonkCore: all
+        KeymonkUI: all
+        KeymonkKeyboard: all
+    run:
+      config: Debug
+  KeyboardSmoke:
+    build:
+      targets:
+        KeymonkUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - KeymonkUITests
+  CanvasTests:
+    build:
+      targets:
+        KeymonkUnitTests: [test]
+    test:
+      config: Debug
+      targets:
+        - KeymonkUnitTests

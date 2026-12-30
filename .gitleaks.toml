@@ -1,0 +1,7 @@
+# Podfile.lock holds SHA checksums of pods, which the generic key rule mistakes for secrets.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "CocoaPods checksums"
+paths = ['''(^|/)Podfile\.lock$''']
